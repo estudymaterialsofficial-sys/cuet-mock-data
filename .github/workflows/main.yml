@@ -1,27 +1,39 @@
+name: eStudyMaterials Auto Publisher
+
 on:
   schedule:
-    - cron: '0 0 * * *'  workflow_dispatch:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+    inputs:
+      section:
+        description: 'Section (cuet / bseb12 / bseb10 / ncert)'
+        required: true
+        default: 'cuet'
 
 jobs:
-  update-blog:
+  auto-publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.9'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-    - name: Install dependencies
-      run: |
-        pip install requests google-api-python-client google-auth-httplib2 oauth2client pyyaml
+      - name: Install required libraries
+        run: |
+          pip install google-genai google-api-python-client google-auth google-auth-oauthlib requests
 
-    - name: Run script
-      env:
-        BLOG_ID: ${{ secrets.BLOG_ID }}
-        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }} \\
-        GH_TOKEN: ${{ secrets.GH_TOKEN }}
-      run: python script.py
+      - name: Run Auto Publisher
+        env:
+          BLOG_ID: ${{ secrets.BLOG_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          TARGET_SECTION: ${{ github.event.inputs.section || 'cuet' }}
+        run: python script.py
