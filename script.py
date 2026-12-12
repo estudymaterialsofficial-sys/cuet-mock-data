@@ -107,7 +107,7 @@ Rules:
 - Leave "passage" and "passageHi" as "" unless it is a passage-based question.
 """
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-1.5-flash",
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
@@ -178,7 +178,7 @@ Rules:
 - Ensure 100% factual accuracy and clean Devanagari Hindi.
 """
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-1.5-flash",
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
